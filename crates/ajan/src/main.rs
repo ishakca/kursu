@@ -286,7 +286,7 @@ enum GirdiIsi {
 fn girdi_baslat() -> Result<eszamanli::Sender<GirdiIsi>> {
     let (tx, rx) = eszamanli::channel();
     std::thread::Builder::new().name("girdi".into()).spawn(move || {
-        let (mut e, mut denetim, mut son) = (Enjektor::default(), false, Duration::ZERO);
+        let (mut e, mut denetim, mut son, mut sorunlu) = (Enjektor::default(), false, Duration::ZERO, false);
         loop {
             let r = match rx.recv_timeout(Duration::from_millis(250)) {
                 Ok(GirdiIsi::Uygula(g)) => e.uygula(g),
@@ -307,7 +307,13 @@ fn girdi_baslat() -> Result<eszamanli::Sender<GirdiIsi>> {
             // Her fare hareketinde değil.
             if denetim && platform::an() - son >= Duration::from_millis(250) {
                 son = platform::an();
-                let _ = e.engelle();
+                let r = e.engelle();
+                if let Err(h) = &r
+                    && !sorunlu
+                {
+                    gunluk!("öğrencinin girişi kapatılamadı: {h:#}");
+                }
+                sorunlu = r.is_err();
             }
         }
     })?;

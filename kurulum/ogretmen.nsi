@@ -21,10 +21,10 @@ ShowInstDetails nevershow
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Turkish"
 
-VIProductVersion "0.4.0.0"
+VIProductVersion "0.4.1.0"
 VIAddVersionKey /LANG=1055 "ProductName" "Kürsü"
 VIAddVersionKey /LANG=1055 "FileDescription" "Kürsü öğretmen konsolu kurulumu"
-VIAddVersionKey /LANG=1055 "FileVersion" "0.4.0"
+VIAddVersionKey /LANG=1055 "FileVersion" "0.4.1"
 VIAddVersionKey /LANG=1055 "LegalCopyright" ""
 
 Function .onInit
@@ -76,7 +76,7 @@ Section
     MessageBox MB_ICONEXCLAMATION "Güvenlik duvarı kuralı eklenemedi. Öğrenciler bağlanamazsa UDP 47110 ve 47111 bağlantı noktalarına izin verin." /SD IDOK
   ${EndIf}
   WriteRegStr HKLM "${UNINST}" "DisplayName" "Kürsü"
-  WriteRegStr HKLM "${UNINST}" "DisplayVersion" "0.4.0"
+  WriteRegStr HKLM "${UNINST}" "DisplayVersion" "0.4.1"
   WriteRegStr HKLM "${UNINST}" "DisplayIcon" "$INSTDIR\sinif-konsol.exe"
   WriteRegStr HKLM "${UNINST}" "UninstallString" '"$INSTDIR\kaldir.exe"'
   WriteRegStr HKLM "${UNINST}" "QuietUninstallString" '"$INSTDIR\kaldir.exe" /S'

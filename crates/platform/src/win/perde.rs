@@ -23,8 +23,8 @@ const YENILE: u32 = WM_APP;
 const KAPAN: u32 = WM_APP + 1;
 /// Kilit masaüstünden çıkılıp çıkılmadığına bakma aralığı.
 const NOBET: Duration = Duration::from_millis(50);
-/// Klavye kancasını yenileme aralığı.
-const KANCA_MS: u32 = 250;
+/// Kancaları yenileme aralığı.
+pub(super) const KANCA_MS: u32 = 250;
 /// Bir kaçışın ağırlığı (nöbet turu, 2 sn). Bu süre dolmadan ikincisi olursa saldırı sayılır.
 const KACIS: u32 = 40;
 

@@ -1,4 +1,4 @@
-//! Faz 0 denemeleri. `deneme yakala | kisitli | kilit | bekci`
+//! Faz 0 denemeleri. `deneme yakala | kisitli | kilit | bekci | engel`
 fn main() -> anyhow::Result<()> {
     use platform::masaustu::{Masaustu, VARSAYILAN};
     use platform::{Goruntu, Icerik, PerdeKipi, ekran::Yakalayici, perde::Perde};
@@ -57,6 +57,26 @@ fn main() -> anyhow::Result<()> {
             let basili = shift();
             e.engeli_kaldir();
             println!("Shift basılı: {basili}, bırakınca: {}", shift());
+            Ok(())
+        }).join().unwrap()?,
+        // 10 saniye boyunca gerçek fareyi oynatın: imleç yerinden kıpırdamamalı.
+        Some("engel") => std::thread::spawn(|| -> anyhow::Result<()> {
+            use windows::Win32::UI::WindowsAndMessaging::GetCursorPos;
+            let konum = || {
+                let mut p = Default::default();
+                unsafe { GetCursorPos(&mut p) }.map(|_| p)
+            };
+            let mut e = platform::girdi::Enjektor::default();
+            e.engelle()?;
+            let (bas, t, mut kayma) = (konum()?, Instant::now(), 0);
+            while t.elapsed() < Duration::from_secs(10) {
+                let p = konum()?;
+                kayma = kayma.max((p.x - bas.x).abs()).max((p.y - bas.y).abs());
+                std::thread::sleep(Duration::from_millis(5));
+                e.engelle()?;
+            }
+            e.engeli_kaldir();
+            println!("en büyük kayma: {kayma} piksel");
             Ok(())
         }).join().unwrap()?,
         Some("bekci") => {
