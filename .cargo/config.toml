@@ -1,0 +1,7 @@
+# Temiz Windows'ta Visual C++ kitaplığı bulunmayabilir; programın içine gömülür.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]
+
+# openh264'ün hızlı işlemci komutları için.
+[env]
+NASM = { value = "araclar/nasm-3.02/nasm.exe", relative = true }

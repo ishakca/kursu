@@ -1,0 +1,5 @@
+/target
+/dagitim
+*.log
+/araclar
+/crates/konsol/gen

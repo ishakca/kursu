@@ -1,0 +1,38 @@
+[workspace]
+resolver = "2"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[workspace.dependencies]
+proto = { path = "crates/proto" }
+ag = { path = "crates/ag" }
+medya = { path = "crates/medya" }
+platform = { path = "crates/platform" }
+merkez = { path = "crates/merkez" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+postcard = { version = "1", features = ["use-std"] }
+anyhow = "1"
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "io-util", "sync", "time", "fs", "process", "signal"] }
+quinn = { version = "0.11", default-features = false, features = ["runtime-tokio", "rustls-ring"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+rcgen = { version = "0.14", default-features = false, features = ["crypto", "pem", "ring", "x509-parser"] }
+ring = "0.17"
+sha2 = "0.11"
+socket2 = "0.6"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "std"] }
+
+[profile.release]
+lto = "thin"
+strip = true
+
+# Kodlayıcı ve ölçekleyici optimizasyonsuz derlenince testler gerçek dışı yavaşlar.
+[profile.dev.package."*"]
+opt-level = 2
+[profile.dev.package.medya]
+opt-level = 2

@@ -1,0 +1,12 @@
+[package]
+name = "ajan"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+proto.workspace = true
+medya.workspace = true
+platform.workspace = true
+anyhow.workspace = true
+tokio.workspace = true

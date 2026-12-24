@@ -1,0 +1,5 @@
+{
+  "identifier": "ana",
+  "windows": ["ana"],
+  "permissions": ["core:default"]
+}

@@ -1,0 +1,2 @@
+# Windows-1254 kodlamalı ve CRLF kalmalı.
+*.bat -text

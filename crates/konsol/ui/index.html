@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kürsü</title>
+<link rel="stylesheet" href="stil.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<svg hidden><symbol id="i-kilit" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol><symbol id="i-acik" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5"/></symbol><symbol id="i-ekran" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6M12 16v4"/></symbol><symbol id="i-pencere" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9h18"/></symbol><symbol id="i-mesaj" viewBox="0 0 24 24"><path d="M4 5h16v11H10l-4 4v-4H4z"/></symbol><symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></symbol><symbol id="i-program" viewBox="0 0 24 24"><path d="M5 5l7 7-7 7M13 19h7"/></symbol><symbol id="i-dosya" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></symbol><symbol id="i-guc" viewBox="0 0 24 24"><path d="M12 3v9M6.5 7a8 8 0 1 0 11 0"/></symbol><symbol id="i-kisit" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.7 5.7l12.6 12.6"/></symbol><symbol id="i-geri" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol><symbol id="i-arti" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="i-topla" viewBox="0 0 24 24"><path d="M12 4v12M7 11l5 5 5-5M4 16v4h16v-4"/></symbol></svg>
+<header class="ust">
+  <button id="sinif-adi" class="sinif-adi" title="Sınıfın adını değiştir"></button>
+  <span id="sayac" class="sayac" role="status"></span>
+  <span class="bosluk"></span>
+  <label class="anahtar"><input type="checkbox" id="izgara-acik" checked> Ekranları izle</label>
+  <label class="anahtar">Boyut <input type="range" id="boyut" min="130" max="420" step="10" value="220"></label>
+  <span class="ayrac"></span>
+  <button id="kayit-ac"><svg class="i" aria-hidden="true"><use href="#i-arti"/></svg>Bilgisayar ekle<span id="kayit-rozet" class="rozet" hidden></span></button>
+  <button id="tuslar-ac">Kilit tuşları</button>
+  <button id="yedek-ac">Yedek</button>
+</header>
+
+<div class="cubuk" role="toolbar" aria-label="Sınıf işlemleri">
+  <span id="hedef" class="hedef" role="status"></span>
+  <button id="secimi-temizle" class="baglanti" hidden>Seçimi kaldır</button>
+  <span class="ayrac"></span>
+  <button id="kilitle" class="ana"><svg class="i" aria-hidden="true"><use href="#i-kilit"/></svg>Kilitle</button>
+  <button id="kilit-ac"><svg class="i" aria-hidden="true"><use href="#i-acik"/></svg>Kilidi aç</button>
+  <button id="kisit-ac"><svg class="i" aria-hidden="true"><use href="#i-kisit"/></svg>Kısıtla</button>
+  <span class="ayrac"></span>
+  <button id="yayin-tam"><svg class="i" aria-hidden="true"><use href="#i-ekran"/></svg>Ekranımı göster</button>
+  <button id="yayin-pencere" title="Öğrenci ekranımı izlerken kendi bilgisayarını da kullanabilir"><svg class="i" aria-hidden="true"><use href="#i-pencere"/></svg>Pencerede göster</button>
+  <span class="ayrac"></span>
+  <button id="mesaj"><svg class="i" aria-hidden="true"><use href="#i-mesaj"/></svg>Mesaj</button>
+  <button id="web"><svg class="i" aria-hidden="true"><use href="#i-web"/></svg>Site aç</button>
+  <button id="program"><svg class="i" aria-hidden="true"><use href="#i-program"/></svg>Program aç</button>
+  <button id="dosya"><svg class="i" aria-hidden="true"><use href="#i-dosya"/></svg>Dosya gönder</button>
+  <button id="odev" title="Öğrencilerin masaüstündeki Ödev Teslim klasöründen"><svg class="i" aria-hidden="true"><use href="#i-topla"/></svg>Ödev topla</button>
+  <span class="ayrac"></span>
+  <button id="guc-ac"><svg class="i" aria-hidden="true"><use href="#i-guc"/></svg>Güç</button>
+</div>
+
+<div id="yayin-serit" class="yayin-serit" role="status" hidden>
+  <span>Ekranınız öğrencilerde gösteriliyor</span>
+  <button id="yayin-dur">Yayını durdur</button>
+</div>
+
+<main>
+  <div id="izgara" class="izgara"></div>
+  <section id="bos" class="bos" hidden>
+    <h1>Henüz bilgisayar yok</h1>
+    <p>Öğrenci bilgisayarlarını eklemek için kayıt dosyası oluşturun, sonra öğrenci programını bu dosyayla kurun.</p>
+    <button id="bos-kayit" class="ana">Bilgisayar ekle</button>
+  </section>
+</main>
+
+<section id="odak" class="odak" hidden aria-label="Öğrenci ekranı">
+  <div class="odak-ust">
+    <button id="odak-kapat" title="Esc"><svg class="i" aria-hidden="true"><use href="#i-geri"/></svg>Sınıfa dön</button>
+    <span class="ayrac"></span>
+    <strong id="odak-ad"></strong>
+    <span id="odak-durum" class="soluk" role="status"></span>
+    <span class="bosluk"></span>
+    <label class="anahtar dugme" title="Açıkken öğrencinin faresi ve klavyesi çalışmaz"><input type="checkbox" id="denetim"> Denetle</label>
+    <button id="odak-kilit"></button>
+    <button id="odak-pencereler">Açık pencereler</button>
+    <span class="ayrac"></span>
+    <button id="odak-ad-degis">Yeniden adlandır</button>
+    <button id="odak-sil" class="uyari">Listeden sil</button>
+  </div>
+  <div class="sahne"><canvas id="tuval" width="16" height="9"></canvas><p id="sahne-not" class="sahne-not"></p></div>
+</section>
+
+<dialog id="kayit" aria-labelledby="kayit-baslik">
+  <h2 id="kayit-baslik">Bilgisayar ekle</h2>
+  <ol>
+    <li>Kayıt dosyasını USB belleğe kaydedin. <button id="kayit-dosyasi">Kayıt dosyasını kaydet…</button></li>
+    <li>Öğrenci bilgisayarında öğrenci programını kurun ve bu dosyayı seçin.</li>
+    <li>Aşağıda görünen kodun öğrenci ekranındakiyle aynı olduğunu görüp onaylayın.</li>
+  </ol>
+  <p class="soluk">Bu bilgisayarın adresi: <span id="adresler"></span></p>
+  <div id="bekleyenler"></div>
+  <p class="soluk">Bu pencere kapanınca yeni bilgisayar eklenemez.</p>
+  <menu><button id="hepsini-onayla" hidden>Hepsini onayla</button><button id="kayit-kapat" class="ana">Bitti</button></menu>
+</dialog>
+
+<dialog id="yedek" aria-labelledby="yedek-baslik">
+  <h2 id="yedek-baslik">Sınıf yedeği</h2>
+  <p id="yedek-aciklama">Bu bilgisayar bozulursa yedek olmadan bütün öğrenci bilgisayarlarını yeniden eklemeniz gerekir. Yedeği USB bellek gibi ayrı bir yerde tutun.</p>
+  <label class="alan">Yedek parolası (en az 10 karakter)<input type="password" id="yedek-parola" autocomplete="off"></label>
+  <p id="yedek-hata" class="hata" role="alert"></p>
+  <menu><button id="geri-yukle">Yedekten geri yükle…</button><button id="yedek-al" class="ana">Yedek al…</button><button id="yedek-kapat">Kapat</button></menu>
+</dialog>
+
+<dialog id="tuslar" aria-labelledby="tuslar-baslik">
+  <h2 id="tuslar-baslik">Kilit açma tuşları</h2>
+  <p>Kilitli ekranı yalnızca siz açarsınız: bu programdan ya da öğrenci bilgisayarının başında bu tuşlara birlikte basarak. Ağ kesilse de çalışır.</p>
+  <label class="alan">Kutuya tıklayıp en az üç tuşa birlikte basın, sonra bırakın<input id="tuslar-kutu" readonly placeholder="Örneğin Ctrl + Shift + F8 + K" autocomplete="off"></label>
+  <p class="soluk">Dört tuş daha güvenlidir. Ctrl ve Shift'in sağı ile solu aynı sayılır. Öğrencilerin görmediği bir anda ayarlayın ve aklınızda tutun; program sonradan göstermez. Bağlı olmayan bilgisayarlar yeni tuşları bağlanınca öğrenir.</p>
+  <p id="tuslar-hata" class="hata" role="alert"></p>
+  <menu><button id="tuslar-kaydet" class="ana" disabled>Kaydet</button><button id="tuslar-kapat">Kapat</button></menu>
+</dialog>
+
+<dialog id="guc" aria-labelledby="guc-baslik">
+  <h2 id="guc-baslik">Güç</h2>
+  <p id="guc-hedef"></p>
+  <menu class="dikey"><button data-guc="uyandir">Bilgisayarları aç</button><button data-guc="OturumuKapat">Oturumu kapat</button><button data-guc="YenidenBaslat">Yeniden başlat</button><button data-guc="Kapat" class="uyari">Kapat</button></menu>
+  <p class="soluk">Kapatma ve yeniden başlatma, kaydedilmemiş çalışmaları siler.</p>
+  <menu><button id="guc-kapat">Vazgeç</button></menu>
+</dialog>
+
+<dialog id="kisit" aria-labelledby="kisit-baslik">
+  <form id="kisit-form">
+    <h2 id="kisit-baslik">Kısıtla</h2>
+    <p id="kisit-hedef"></p>
+    <fieldset>
+      <legend>İnternet</legend>
+      <label class="secenek"><input type="radio" name="internet" value="Acik"> Açık</label>
+      <label class="secenek"><input type="radio" name="internet" value="Kapali"> Kapalı</label>
+      <label class="secenek"><input type="radio" name="internet" value="Yalniz"> Yalnızca izinli siteler</label>
+      <label class="secenek"><input type="radio" name="internet" value="Haric"> Yasaklı siteler dışında açık</label>
+      <label class="alan" id="kisit-site-alan"><span id="kisit-site-etiket"></span><textarea id="kisit-siteler" rows="4" spellcheck="false" placeholder="eba.gov.tr"></textarea></label>
+      <p id="kisit-not" class="soluk">Yalnızca Chrome ve Edge internete girebilir. Açık olan tarayıcılar bir kez kapanır.</p>
+    </fieldset>
+    <label class="alan">Yasak programlar (her satıra bir ad)<textarea id="kisit-programlar" rows="3" spellcheck="false" placeholder="roblox"></textarea></label>
+    <p class="soluk">Açıksa kapatılır, kaydedilmemiş çalışma kaybolur.</p>
+    <label class="secenek"><input type="checkbox" id="kisit-usb"> USB bellekleri engelle</label>
+    <p class="soluk">Bellekte açık dosya varsa son değişiklikler kaybolabilir.</p>
+    <p class="soluk">Bu programı kapatınca bütün kısıtlamalar kalkar.</p>
+    <p id="kisit-hata" class="hata" role="alert"></p>
+    <menu><button type="button" id="kisit-kaldir">Kısıtlamaları kaldır</button><button type="button" id="kisit-kapat">Vazgeç</button><button class="ana">Uygula</button></menu>
+  </form>
+</dialog>
+
+<dialog id="pencereler" aria-labelledby="pencereler-baslik">
+  <h2 id="pencereler-baslik">Açık pencereler</h2>
+  <div id="pencere-listesi"></div>
+  <menu><button id="pencere-yenile">Yenile</button><button id="pencere-kapat" class="ana">Kapat</button></menu>
+</dialog>
+
+<dialog id="odev-sonuc" aria-labelledby="odev-sonuc-baslik">
+  <h2 id="odev-sonuc-baslik">Ödev toplama ayrıntıları</h2>
+  <div id="odev-liste"></div>
+  <menu><button id="odev-sonuc-kapat" class="ana">Kapat</button></menu>
+</dialog>
+
+<dialog id="soru" aria-labelledby="soru-baslik">
+  <form method="dialog">
+    <h2 id="soru-baslik"></h2>
+    <p id="soru-aciklama"></p>
+    <label class="alan" id="soru-alan"><span id="soru-etiket"></span><textarea id="soru-metin" rows="3"></textarea></label>
+    <menu><button type="button" id="soru-vazgec">Vazgeç</button><button id="soru-tamam" value="tamam" class="ana"></button></menu>
+  </form>
+</dialog>
+
+<div id="bildirimler" class="bildirimler" role="status" aria-live="polite"></div>
+</body>
+</html>
