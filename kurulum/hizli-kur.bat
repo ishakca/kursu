@@ -1,5 +1,6 @@
 @echo off
-rem Hizli kurulum: Kursu-Ogretmen.exe, Kursu-Ogrenci.exe ve kayit.json ile ayni klasorde durmali.
+rem Hizli kurulum: Kursu-Ogretmen.exe ve Kursu-Ogrenci.exe ile ayni klasorde durmali.
+rem Yaninda kayit.json varsa ogrenciyi soru sormadan kurar.
 rem Dosya Windows-1254 kodlamasindadir: cmd, UTF-8 Turkce harflerde satirlari kaydirir.
 chcp 1254 >nul
 title Kürsü kurulumu
@@ -28,14 +29,12 @@ if errorlevel 3 exit /b
 if errorlevel 2 goto ogretmen
 
 set "SERVIS=%ProgramFiles%\SinifYonetim\servis.exe"
-if not exist "%SERVIS%" if not exist "%~dp0kayit.json" (
-  echo.
-  echo   kayit.json bulunamadý.
-  echo   Öðretmen konsolunda Bilgisayar ekle, sonra Kayýt dosyasýný kaydet'e basýn.
-  echo   Dosyayý bu klasöre koyup yeniden deneyin.
-  goto son
-)
 if not exist "%~dp0Kursu-Ogrenci.exe" goto eksik
+if not exist "%SERVIS%" if not exist "%~dp0kayit.json" (
+  echo   Kurulum penceresi açýlýyor...
+  start "" /wait "%~dp0Kursu-Ogrenci.exe"
+  exit /b
+)
 echo   Kuruluyor, bekleyin...
 start "" /wait "%~dp0Kursu-Ogrenci.exe" /S
 if errorlevel 1 goto hata

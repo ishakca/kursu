@@ -17,11 +17,11 @@ Bilgisayar laboratuvarları için açık kaynak sınıf yönetim programı. Öğ
 
 1. Öğretmen bilgisayarına `Kursu-Ogretmen.exe` dosyasını kurun ve **Kürsü**'yü açın.
 2. **Kilit tuşları** ile kilit açma kombinasyonunu ayarlayın.
-3. **Bilgisayar ekle → Kayıt dosyasını kaydet…** ile `kayit.json` dosyasını USB belleğe kaydedin. Pencereyi açık bırakın.
-4. Öğrenci bilgisayarında `Kursu-Ogrenci.exe` ile `kayit.json` dosyasını aynı klasöre koyup kurulumu çalıştırın.
-5. İki ekranda çıkan 8 haneli kod aynıysa öğretmen ekranından onaylayın.
+3. **Bilgisayar ekle**'ye basın, pencere açık dursun.
+4. Aynı ağdaki öğrenci bilgisayarında `Kursu-Ogrenci.exe` dosyasını indirip çalıştırın. Öğretmeni ağda kendisi bulur.
+5. İki ekranda çıkan 8 haneli kod aynıysa öğrencide **Evet**'e, öğretmende **Onayla**'ya basın.
 
-`kayit.json` her sınıfa özeldir: öğrenci bilgisayarının yalnızca sizin bilgisayarınızı dinlemesini sağlar. **İnternette paylaşmayın**, işiniz bitince silin.
+Çok sayıda bilgisayara sessiz kurulum için [KILAVUZ.md](KILAVUZ.md) dosyasına bakın. Oradaki `kayit.json` dosyası sınıfınıza özeldir, **internette paylaşmayın**.
 
 ## Özellikler
 

@@ -1,5 +1,6 @@
 ; Öğrenci programı. Sessiz kurulum: Kursu-Ogrenci.exe /S [/KAYIT=C:\yol\kayit.json]
-; Dosya verilmezse ilk kurulumda programın yanındaki kayit.json kullanılır, güncellemede sınıf değişmez.
+; Dosya verilmezse ilk kurulumda programın yanındaki kayit.json kullanılır, o da yoksa öğretmen ağda
+; aranır (sessiz kurulumda aranmaz: kodu karşılaştıracak kişi yoktur). Güncellemede sınıf değişmez.
 Unicode True
 !include MUI2.nsh
 !include FileFunc.nsh
@@ -19,6 +20,7 @@ ShowInstDetails nevershow
 Var Kayit
 Var Kutu
 Var Guncelleme
+Var Bulundu
 
 !define MUI_ICON "..\crates\konsol\icons\icon.ico"
 !define MUI_UNICON "..\crates\konsol\icons\icon.ico"
@@ -29,10 +31,10 @@ Page custom KayitSayfasi KayitDenetle
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Turkish"
 
-VIProductVersion "0.1.0.0"
+VIProductVersion "0.2.0.0"
 VIAddVersionKey /LANG=1055 "ProductName" "Kürsü Öğrenci"
 VIAddVersionKey /LANG=1055 "FileDescription" "Kürsü Öğrenci kurulumu"
-VIAddVersionKey /LANG=1055 "FileVersion" "0.1.0"
+VIAddVersionKey /LANG=1055 "FileVersion" "0.2.0"
 VIAddVersionKey /LANG=1055 "LegalCopyright" ""
 
 Function .onInit
@@ -59,18 +61,20 @@ Function .onInit
 FunctionEnd
 
 Function KayitSayfasi
-  !insertmacro MUI_HEADER_TEXT "Sınıf kayıt dosyası" "Öğretmen konsolunda kaydedilen kayit.json dosyasını seçin."
+  !insertmacro MUI_HEADER_TEXT "Öğretmene bağlan" "Öğretmen bilgisayarı aynı ağda kendiliğinden bulunur."
   nsDialogs::Create 1018
   Pop $0
   ${If} $Guncelleme == 1
     ${NSD_CreateLabel} 0 0 100% 24u "Bu bilgisayarda program zaten kurulu. Aynı sınıfta kalacaksa kutuyu boş bırakın."
   ${Else}
-    ${NSD_CreateLabel} 0 0 100% 24u "Dosyayı almak için öğretmen konsolunda Bilgisayar ekle, sonra Kayıt dosyasını kaydet düğmesine basın."
+    ${NSD_CreateLabel} 0 0 100% 40u "1. Öğretmen bilgisayarında Kürsü'yü açıp Bilgisayar ekle'ye basın.$\r$\n2. Burada Kur'a basın ve birkaç saniye bekleyin.$\r$\n3. Çıkan kod iki ekranda aynıysa onaylayın."
   ${EndIf}
   Pop $0
-  ${NSD_CreateFileRequest} 0 30u 75% 13u "$Kayit"
+  ${NSD_CreateLabel} 0 62u 100% 10u "Kayıt dosyanız varsa seçin (isteğe bağlı):"
+  Pop $0
+  ${NSD_CreateFileRequest} 0 74u 75% 13u "$Kayit"
   Pop $Kutu
-  ${NSD_CreateBrowseButton} 78% 30u 22% 13u "Gözat..."
+  ${NSD_CreateBrowseButton} 78% 74u 22% 13u "Gözat..."
   Pop $0
   ${NSD_OnClick} $0 KayitSec
   nsDialogs::Show
@@ -91,10 +95,43 @@ Function KayitDenetle
   ${AndIf} $Guncelleme == 1
     Return
   ${EndIf}
+  ${If} $Kayit == ""
+    Call OgretmenBul
+    Return
+  ${EndIf}
   ${IfNot} ${FileExists} "$Kayit"
     MessageBox MB_ICONEXCLAMATION "Kayıt dosyası bulunamadı."
     Abort
   ${EndIf}
+FunctionEnd
+
+; Sınıf dosyasını ağdaki öğretmenden alır. Kodu bu ekrandaki kişi de onaylamadan kullanılmaz:
+; öğretmenmiş gibi yanıt veren başka bir bilgisayar olabilir.
+Function OgretmenBul
+  InitPluginsDir
+  File "/oname=$PLUGINSDIR\servis.exe" "..\target\release\servis.exe"
+  Delete "$PLUGINSDIR\sonuc.txt"
+  nsExec::ExecToStack '"$PLUGINSDIR\servis.exe" bul "$PLUGINSDIR"'
+  Pop $0
+  Pop $1
+  StrCpy $3 ""
+  ClearErrors
+  FileOpen $2 "$PLUGINSDIR\sonuc.txt" r
+  ${IfNot} ${Errors}
+    FileReadUTF16LE $2 $3
+    FileClose $2
+  ${EndIf}
+  ${If} $0 != 0
+  ${OrIf} $3 == ""
+    MessageBox MB_ICONEXCLAMATION "Öğretmene bağlanılamadı.$\r$\n$\r$\n$3"
+    Abort
+  ${EndIf}
+  MessageBox MB_YESNO|MB_ICONQUESTION|MB_DEFBUTTON2 "Kod:  $3$\r$\n$\r$\nÖğretmen ekranında da aynı kod var mı?$\r$\n$\r$\nAynıysa Evet'e basın, sonra öğretmen ekranında Onayla'ya basın. Farklıysa ya da kod çıkmadıysa Hayır'a basın." IDYES ayni
+  Delete "$PLUGINSDIR\kayit.json"
+  Abort
+  ayni:
+  StrCpy $Kayit "$PLUGINSDIR\kayit.json"
+  StrCpy $Bulundu 1
 FunctionEnd
 
 Function Hata
@@ -139,7 +176,7 @@ Section
   File "..\target\release\ajan.exe"
   WriteUninstaller "$INSTDIR\kaldir.exe"
   WriteRegStr HKLM "${UNINST}" "DisplayName" "Kürsü Öğrenci"
-  WriteRegStr HKLM "${UNINST}" "DisplayVersion" "0.1.0"
+  WriteRegStr HKLM "${UNINST}" "DisplayVersion" "0.2.0"
   WriteRegStr HKLM "${UNINST}" "DisplayIcon" "$INSTDIR\kaldir.exe"
   WriteRegStr HKLM "${UNINST}" "UninstallString" '"$INSTDIR\kaldir.exe"'
   WriteRegStr HKLM "${UNINST}" "QuietUninstallString" '"$INSTDIR\kaldir.exe" /S'
@@ -156,7 +193,9 @@ Section
     Push "Servis kurulamadı. Kayıt dosyasının doğru olduğunu denetleyin; ayrıntı için yönetici komut satırında servis.exe kur komutunu çalıştırın."
     Call Hata
   ${EndIf}
-  ${IfNot} ${Silent}
+  ${If} $Bulundu == 1
+    MessageBox MB_ICONINFORMATION "Kuruldu. Öğretmen ekranında Onayla'ya basınca bu bilgisayar birkaç saniyede listede görünür."
+  ${ElseIfNot} ${Silent}
     nsExec::ExecToStack '"$INSTDIR\servis.exe" durum-yaz "$PLUGINSDIR\durum.txt"'
     Pop $0
     Pop $1

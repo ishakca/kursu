@@ -128,8 +128,30 @@ pub fn onay_kodu(csr: &str) -> Result<String> {
     let mut o = [0; 8];
     let tur = std::num::NonZeroU32::new(100_000).unwrap();
     ring::pbkdf2::derive(ring::pbkdf2::PBKDF2_HMAC_SHA256, tur, b"sinif-onay-kodu", rcgen::PublicKeyData::der_bytes(&istek.public_key), &mut o);
+    Ok(sekiz_hane(o))
+}
+
+fn sekiz_hane(o: [u8; 8]) -> String {
     let n = u64::from_be_bytes(o) % 100_000_000;
-    Ok(format!("{:04} {:04}", n / 10_000, n % 10_000))
+    format!("{:04} {:04}", n / 10_000, n % 10_000)
+}
+
+fn ozet(parcalar: &[&[u8]]) -> [u8; 32] {
+    let mut c = ring::digest::Context::new(&ring::digest::SHA256);
+    parcalar.iter().for_each(|p| c.update(p));
+    c.finish().as_ref().try_into().unwrap()
+}
+
+/// Dosyasız kayıtta öğrencinin baştan verdiği söz; bkz. `proto::EslemeBasla`.
+pub fn esleme_taahhudu(rastgele: &[u8; 32], csr: &str) -> [u8; 32] {
+    ozet(&[b"sinif-esleme-taahhut", rastgele, csr.as_bytes()])
+}
+
+/// Dosyasız kayıtta iki ekranda karşılaştırılan kod. Sınıf dosyasını da kapsar: araya giren biri
+/// öğrenciye kendi sınıfını verirse iki ekrandaki kodlar farklı çıkar.
+pub fn esleme_kodu(dosya: &[u8], csr: &str, ogrenci: &[u8; 32], ogretmen: &[u8; 32]) -> String {
+    let o = ozet(&[b"sinif-esleme-kodu", ogrenci, ogretmen, &ozet(&[dosya]), csr.as_bytes()]);
+    sekiz_hane(o[..8].try_into().unwrap())
 }
 
 /// Öğrenci cihazında üretilen anahtar ve buna ait imzalama isteği: `(anahtar, csr)`.

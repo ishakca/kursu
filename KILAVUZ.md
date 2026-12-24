@@ -7,7 +7,7 @@
 
 ## 1. Kurulum
 
-**Hızlı yol:** `hizli-kur.bat`, `Kursu-Ogrenci.exe`, `Kursu-Ogretmen.exe` ve (öğrenciler için) `kayit.json` dosyalarını aynı USB klasörüne koyun. `hizli-kur.bat`'a çift tıklayın, yönetici iznini verin, öğrenci için **1**, öğretmen için **2**'ye basın. Soru sormadan kurar, öğrencide onay kodunu gösterir. Kurulu bilgisayarda günceller, sınıfı değiştirmez. Aşağıdaki öteki adımlar yine geçerlidir.
+**Hızlı yol:** `hizli-kur.bat`, `Kursu-Ogrenci.exe`, `Kursu-Ogretmen.exe` ve `kayit.json` dosyalarını aynı USB klasörüne koyun. `hizli-kur.bat`'a çift tıklayın, yönetici iznini verin, öğrenci için **1**, öğretmen için **2**'ye basın. Soru sormadan kurar, öğrencide onay kodunu gösterir. Kurulu bilgisayarda günceller, sınıfı değiştirmez. Aşağıdaki öteki adımlar yine geçerlidir.
 
 ### Öğretmen bilgisayarı
 
@@ -18,13 +18,12 @@
 
 ### Öğrenci bilgisayarları
 
-1. Konsolda **Bilgisayar ekle** → **Kayıt dosyasını kaydet…** ile `kayit.json` dosyasını USB belleğe kaydedin.
-2. `Kursu-Ogrenci.exe` dosyasını da aynı klasöre koyun.
-3. Her öğrenci bilgisayarında `Kursu-Ogrenci.exe` dosyasını yönetici olarak çalıştırın. Yanındaki `kayit.json` kendiliğinden seçilir.
-4. Kurulumun sonunda 8 haneli bir kod çıkar. Konsoldaki kodla **aynıysa** onaylayın.
-5. Bütün bilgisayarlar eklenince pencereyi kapatın ve `kayit.json` dosyasını USB bellekten silin.
+1. Konsolda **Bilgisayar ekle**'ye basın, pencere açık dursun.
+2. Aynı ağdaki öğrenci bilgisayarında `Kursu-Ogrenci.exe` dosyasını çalıştırıp **Kur**'a basın. Öğretmeni ağda kendisi bulur.
+3. İki ekranda 8 haneli bir kod çıkar. **Aynıysa** öğrencide **Evet**'e, konsolda **Onayla**'ya basın. Farklıysa ya da konsolda kod yoksa **Hayır** deyin: başka bir bilgisayar öğretmenmiş gibi yanıt vermiş olabilir.
+4. Bütün bilgisayarlar eklenince pencereyi kapatın.
 
-Çok sayıda bilgisayara sessiz kurulum:
+**Öğretmen bulunamazsa** (farklı alt ağ gibi) ya da çok sayıda bilgisayara sessiz kuracaksanız: konsolda **Bilgisayar ekle** → **Kayıt dosyasını kaydet…** ile `kayit.json` dosyasını alıp `Kursu-Ogrenci.exe` ile aynı klasöre koyun. İşiniz bitince silin. Sessiz kurulum:
 
 ```powershell
 .\Kursu-Ogrenci.exe /S /KAYIT=D:\kayit.json

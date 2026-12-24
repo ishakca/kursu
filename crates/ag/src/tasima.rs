@@ -15,6 +15,8 @@ use std::time::Duration;
 pub const ALPN_SINIF: &[u8] = b"sinif/1";
 /// Sertifikası olmayan cihazın yalnızca sertifika isteyebildiği protokol.
 pub const ALPN_KAYIT: &[u8] = b"sinif-kayit/1";
+/// Kayıt dosyası da olmayan cihazın sınıf bilgisini istediği protokol.
+pub const ALPN_ESLEME: &[u8] = b"sinif-esleme/1";
 
 /// Öğretmen konsolu kapandı: kilitler beklemeden çözülür.
 pub const KOD_KAPANDI: VarInt = VarInt::from_u32(1);
@@ -82,7 +84,7 @@ pub fn sunucu(ca: &str, kimlik: &Kimlik, adres: SocketAddr) -> Result<Endpoint> 
         .with_protocol_versions(&[&rustls::version::TLS13])?
         .with_client_cert_verifier(dogrulayici)
         .with_single_cert(zincir, anahtar)?;
-    tls.alpn_protocols = vec![ALPN_SINIF.to_vec(), ALPN_KAYIT.to_vec()];
+    tls.alpn_protocols = vec![ALPN_SINIF.to_vec(), ALPN_KAYIT.to_vec(), ALPN_ESLEME.to_vec()];
     // 0-RTT verisi tekrar oynatılabilir; "kilitle" gibi komutlar için kapalı kalmalı.
     tls.max_early_data_size = 0;
     let mut ayarlar = ServerConfig::with_crypto(Arc::new(QuicServerConfig::try_from(tls)?));
@@ -109,6 +111,54 @@ pub fn istemci_ayari(ca: &str, kimlik: Option<&Kimlik>) -> Result<ClientConfig> 
     Ok(c)
 }
 
+/// Dosyasız kayıtta öğrenci henüz hiçbir sertifikaya güvenemez; öğretmeni iki ekrandaki kodu
+/// karşılaştıran kişi doğrular (`kimlik::esleme_kodu`). Başka hiçbir bağlantıda kullanılmamalı.
+#[derive(Debug)]
+struct KodlaDogrulanacak(Arc<rustls::crypto::CryptoProvider>);
+impl rustls::client::danger::ServerCertVerifier for KodlaDogrulanacak {
+    fn verify_server_cert(
+        &self,
+        _: &CertificateDer<'_>,
+        _: &[CertificateDer<'_>],
+        _: &rustls::pki_types::ServerName<'_>,
+        _: &[u8],
+        _: UnixTime,
+    ) -> Result<rustls::client::danger::ServerCertVerified, rustls::Error> {
+        Ok(rustls::client::danger::ServerCertVerified::assertion())
+    }
+    fn verify_tls12_signature(
+        &self,
+        _: &[u8],
+        _: &CertificateDer<'_>,
+        _: &rustls::DigitallySignedStruct,
+    ) -> Result<rustls::client::danger::HandshakeSignatureValid, rustls::Error> {
+        Err(rustls::Error::General("TLS 1.2 kullanılmaz".into()))
+    }
+    fn verify_tls13_signature(
+        &self,
+        mesaj: &[u8],
+        sertifika: &CertificateDer<'_>,
+        imza: &rustls::DigitallySignedStruct,
+    ) -> Result<rustls::client::danger::HandshakeSignatureValid, rustls::Error> {
+        rustls::crypto::verify_tls13_signature(mesaj, sertifika, imza, &self.0.signature_verification_algorithms)
+    }
+    fn supported_verify_schemes(&self) -> Vec<rustls::SignatureScheme> {
+        self.0.signature_verification_algorithms.supported_schemes()
+    }
+}
+
+pub fn esleme_ayari() -> Result<ClientConfig> {
+    let mut tls = rustls::ClientConfig::builder_with_details(saglayici(), Arc::new(SabitSaat))
+        .with_protocol_versions(&[&rustls::version::TLS13])?
+        .dangerous()
+        .with_custom_certificate_verifier(Arc::new(KodlaDogrulanacak(saglayici())))
+        .with_no_client_auth();
+    tls.alpn_protocols = vec![ALPN_ESLEME.to_vec()];
+    let mut c = ClientConfig::new(Arc::new(QuicClientConfig::try_from(tls)?));
+    c.transport_config(ayar());
+    Ok(c)
+}
+
 pub fn istemci_ucu() -> Result<Endpoint> {
     Ok(Endpoint::client(SocketAddr::from(([0, 0, 0, 0], 0)))?)
 }
@@ -124,6 +174,7 @@ pub enum Rol {
     /// Doğrulanmış sertifikanın parmak izi. Çağıran, cihaz listesinde aramalıdır.
     Ogrenci(String),
     Kayit,
+    Esleme,
 }
 
 /// Sunucuya bağlanan tarafın kim olduğu. Protokol ile sertifika uyuşmuyorsa `None`.
@@ -133,6 +184,7 @@ pub fn rol(b: &Connection) -> Option<Rol> {
     match (el.protocol.as_deref()?, sertifika) {
         (ALPN_SINIF, Some(z)) => Some(Rol::Ogrenci(crate::kimlik::parmak_izi(z.first()?))),
         (ALPN_KAYIT, None) => Some(Rol::Kayit),
+        (ALPN_ESLEME, None) => Some(Rol::Esleme),
         _ => None,
     }
 }

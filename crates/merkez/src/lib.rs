@@ -8,7 +8,7 @@ mod odev;
 mod yayin;
 
 use ag::kare::KareGonderici;
-use ag::kimlik::{KayitDosyasi, SinifCa, hex, onay_kodu, parmak_izi, pem_der, rastgele};
+use ag::kimlik::{KayitDosyasi, SinifCa, esleme_kodu, esleme_taahhudu, hex, onay_kodu, parmak_izi, pem_der, rastgele};
 use ag::tasima::{KOD_KAPANDI, KOD_KAYITSIZ, sunucu};
 use anyhow::{Context, Result, bail, ensure};
 use depo::{Cihaz, Depo};
@@ -30,6 +30,9 @@ use tokio::sync::{broadcast, mpsc, oneshot};
 const KAYIT_SURESI: Duration = Duration::from_secs(4 * 3600);
 const AZAMI_BEKLEYEN: usize = 200;
 const AZAMI_BEKLEYEN_IP: usize = 4;
+/// Pencere bir kez açıldığında denenebilecek tanışma. Sınırsız olsa biri, öğrencinin ekranındaki
+/// kod çıkana dek yeniden deneyebilirdi.
+const AZAMI_ESLEME: u32 = 500;
 
 #[derive(Debug, Clone)]
 pub enum Olay {
@@ -112,6 +115,7 @@ struct Ic {
     bagli: HashMap<String, Bagli>,
     bekleyen: BTreeMap<String, Bekleyen>,
     kayit_bitis: Option<Instant>,
+    esleme: u32,
     kilit: HashMap<String, Kilit>,
     kisit: HashMap<String, Kisit>,
     yayin: Option<yayin::Yayin>,
@@ -156,8 +160,12 @@ impl Merkez {
         });
         let (sinif, port) = (m.ca.sinif.clone(), m.adres()?.port());
         let zayif = Arc::downgrade(&m);
+        let acik = {
+            let m = zayif.clone();
+            move || m.upgrade().is_some_and(|m| m.ic().kayit_acik())
+        };
         tokio::spawn(async move {
-            if let Err(e) = ag::kesif::yanitla(kesif_portu, sinif, port).await
+            if let Err(e) = ag::kesif::yanitla(kesif_portu, sinif, port, acik).await
                 && let Some(m) = zayif.upgrade()
             {
                 m.bildir(Olay::Bildirim(format!("Otomatik keşif çalışmıyor, öğrenciler sabit adresle bağlanacak: {e:#}")));
@@ -237,6 +245,7 @@ impl Merkez {
     pub fn kayit_penceresi(&self, acik: bool) {
         let mut ic = self.ic();
         ic.kayit_bitis = acik.then(|| Instant::now() + KAYIT_SURESI);
+        ic.esleme = 0;
         if !acik {
             // Onaylanmış ama sertifikasını henüz almamış olanlar kalsın.
             ic.bekleyen.retain(|_, b| b.onay);
@@ -310,14 +319,40 @@ impl Merkez {
             self.bildir(Olay::Degisti);
             return Ok(KayitYaniti::Onaylandi { sertifika });
         }
-        let yer_var = |ic: &Ic| ic.kayit_acik() && ic.bekleyen.len() < AZAMI_BEKLEYEN && (ip.is_loopback() || ic.bekleyen.values().filter(|b| b.ip == ip).count() < AZAMI_BEKLEYEN_IP);
-        ensure!(yer_var(&ic), "çok fazla bekleyen kayıt");
+        ensure!(ic.yer_var(ip), "çok fazla bekleyen kayıt");
         // Kod hesabı yavaştır; kilit altında yapılmaz.
         drop(ic);
         let kod = onay_kodu(&i.csr)?;
         ic = self.ic();
-        ensure!(yer_var(&ic), "kayıt kapandı ya da doldu");
+        ensure!(ic.yer_var(ip), "kayıt kapandı ya da doldu");
         ic.bekleyen.entry(kimlik).or_insert(Bekleyen { ad, csr: i.csr, kod, onay: false, ip });
+        drop(ic);
+        self.bildir(Olay::Degisti);
+        Ok(KayitYaniti::Bekliyor)
+    }
+
+    /// Dosyasız kayıt, ilk adım: öğrenciye gidecek sınıf dosyası.
+    fn esleme_basla(&self, i: &EslemeBasla) -> Result<Vec<u8>> {
+        ensure!(i.surum == SURUM, "sürüm uyuşmuyor: öğrenci {}, öğretmen {SURUM}", i.surum);
+        {
+            let mut ic = self.ic();
+            ensure!(ic.kayit_acik(), "öğretmen konsolunda kayıt kapalı");
+            ensure!(ic.esleme < AZAMI_ESLEME, "çok fazla deneme yapıldı; öğretmen Bilgisayar ekle penceresini kapatıp açsın");
+            ic.esleme += 1;
+        }
+        self.kayit_dosyasi()
+    }
+
+    /// Dosyasız kayıt, son adım. Sertifikayı, onaydan sonra servis `kayit_istegi` ile alır.
+    fn esleme_ac(&self, taahhut: &[u8; 32], dosya: &[u8], rastgele: &[u8; 32], a: EslemeAc, ip: IpAddr) -> Result<KayitYaniti> {
+        ensure!(esleme_taahhudu(&a.rastgele, &a.csr) == *taahhut, "geçersiz istek");
+        let kod = esleme_kodu(dosya, &a.csr, &a.rastgele, rastgele);
+        let kimlik = parmak_izi(a.csr.as_bytes())[..16].to_string();
+        let mut ic = self.ic();
+        // Kurulum yeniden çalıştırıldıysa kod değişir; eski onay da geçmez.
+        ic.bekleyen.remove(&kimlik);
+        ensure!(ic.yer_var(ip), "kayıt kapandı ya da doldu");
+        ic.bekleyen.insert(kimlik, Bekleyen { ad: temiz_ad(&a.ad), csr: a.csr, kod, onay: false, ip });
         drop(ic);
         self.bildir(Olay::Degisti);
         Ok(KayitYaniti::Bekliyor)
@@ -505,6 +540,10 @@ impl Merkez {
 impl Ic {
     fn kayit_acik(&self) -> bool {
         self.kayit_bitis.is_some_and(|b| Instant::now() < b)
+    }
+
+    fn yer_var(&self, ip: IpAddr) -> bool {
+        self.kayit_acik() && self.bekleyen.len() < AZAMI_BEKLEYEN && (ip.is_loopback() || self.bekleyen.values().filter(|b| b.ip == ip).count() < AZAMI_BEKLEYEN_IP)
     }
 
     fn istenen(&self, cihaz: &str) -> Istenen {

@@ -1,11 +1,11 @@
 //! Öğrenci servisi.
 //!
 //! `kur [kayit.json]` · `kaldir` · `durum` · `calistir --klasor <k>` (geliştirme)
-//! `denetle <kayit.json>`, `durdur` ve `durum-yaz <dosya>` kurulum programı içindir.
+//! `bul <klasör>`, `denetle <kayit.json>`, `durdur` ve `durum-yaz <dosya>` kurulum programı içindir.
 
 use anyhow::{Context, Result, bail};
 use servis::{Ayar, kayit};
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use tokio::sync::watch;
 
 fn main() {
@@ -27,9 +27,9 @@ fn komut() -> Result<()> {
         ["durdur"] => isletim::durdur_ve_sil(),
         ["durum-yaz", dosya] => {
             // NSIS yalnızca UTF-16 dosyayı Türkçe karakterleri bozmadan okur.
-            let v: Vec<u8> = durum(&Ayar::kurulu()?)?.encode_utf16().flat_map(u16::to_le_bytes).collect();
-            Ok(std::fs::write(dosya, v)?)
+            utf16_yaz(dosya.as_ref(), &durum(&Ayar::kurulu()?)?)
         }
+        ["bul", hedef] => bul(hedef.as_ref()),
         ["kaldir"] => isletim::kaldir(),
         ["durum"] => {
             println!("{}", durum(&Ayar::kurulu()?)?);
@@ -41,6 +41,23 @@ fn komut() -> Result<()> {
         }
         _ => bail!("kullanım: servis kur [kayit.json] | kaldir | durum | calistir --klasor <klasör>"),
     }
+}
+
+fn utf16_yaz(yol: &Path, s: &str) -> Result<()> {
+    Ok(std::fs::write(yol, s.encode_utf16().flat_map(u16::to_le_bytes).collect::<Vec<u8>>())?)
+}
+
+/// Dosyasız kurulum: öğretmenden alınan `kayit.json` ile kodu (olmazsa nedenini) `sonuc.txt`ye yazar.
+fn bul(hedef: &Path) -> Result<()> {
+    let r = (|| {
+        platform::kurulum::klasorleri_hazirla()?;
+        let a = Ayar::kurulu()?;
+        let (dosya, kod) = tokio::runtime::Builder::new_current_thread().enable_all().build()?.block_on(kayit::esle(&a.klasor))?;
+        std::fs::write(hedef.join("kayit.json"), dosya)?;
+        Ok(kod)
+    })();
+    utf16_yaz(&hedef.join("sonuc.txt"), &r.as_ref().map_or_else(|e: &anyhow::Error| format!("{e:#}"), String::clone))?;
+    r.map(drop)
 }
 
 fn durum(a: &Ayar) -> Result<String> {
@@ -68,7 +85,6 @@ mod isletim {
     use super::*;
     use platform::gunluk;
     use std::ffi::{OsStr, OsString};
-    use std::path::Path;
     use std::time::{Duration, Instant};
     use windows_service::service::*;
     use windows_service::service_control_handler::{self, ServiceControlHandlerResult};

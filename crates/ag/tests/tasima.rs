@@ -68,7 +68,7 @@ async fn sahte_yanitlar_kesfi_dolduramaz() {
 #[tokio::test]
 async fn kesif_yalniz_ayni_sinifi_bulur() {
     let port = std::net::UdpSocket::bind("0.0.0.0:0").unwrap().local_addr().unwrap().port();
-    tokio::spawn(kesif::yanitla(port, "aaaa".into(), 4242));
+    tokio::spawn(kesif::yanitla(port, "aaaa".into(), 4242, || false));
     tokio::time::sleep(Duration::from_millis(100)).await;
     let ara = |s: &'static str| async move { kesif::ara(s, &[Ipv4Addr::LOCALHOST], port, Duration::from_millis(400)).await.unwrap() };
     let (ayni, farkli) = tokio::join!(ara("aaaa"), ara("bbbb"));

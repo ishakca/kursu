@@ -245,9 +245,34 @@ pub enum KayitYaniti {
     Reddedildi(String),
 }
 
-/// Yerel ağ keşfi. Yalnızca ipucudur: kimlik her zaman TLS ile doğrulanır.
+/// Kayıt dosyası olmadan tanışma: ayrı ALPN üzerinde, iki taraf da henüz doğrulanmamışken.
+/// Araya giren biri kodu tutturamasın diye öğrenci, öğretmenin rastgele sayısını görmeden önce
+/// kendininkine bağlanır (taahhüt); kod ikisinden, dosyadan ve öğrencinin anahtarından türer.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EslemeBasla {
+    pub surum: u16,
+    pub taahhut: [u8; 32],
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub enum EslemeTeklifi {
+    /// `kayit.json` içeriği ve öğretmenin rastgele sayısı.
+    Sinif { dosya: Vec<u8>, rastgele: [u8; 32] },
+    Reddedildi(String),
+}
+
+/// Taahhüdün açılması. Yanıtı `KayitYaniti`dir.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct EslemeAc {
+    pub ad: String,
+    pub csr: String,
+    pub rastgele: [u8; 32],
+}
+
+/// Yerel ağ keşfi. Yalnızca ipucudur: kimlik her zaman TLS ya da eşleme koduyla doğrulanır.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Kesif {
+    /// Boş sınıf: henüz kaydı olmayan bilgisayar. Yalnızca kayıt penceresi açık öğretmen yanıtlar.
     Ara { sinif: String },
     Buradayim { sinif: String, port: u16 },
 }

@@ -48,6 +48,10 @@ pub(crate) async fn kabul(m: Arc<Merkez>) {
                     // Yanıt karşıya ulaşsın diye istemcinin kapatması beklenir.
                     let _ = timeout(EL_SIKISMA, b.closed()).await;
                 }
+                Some(Rol::Esleme) => {
+                    let _ = timeout(EL_SIKISMA, esleme(&m, &b)).await;
+                    let _ = timeout(EL_SIKISMA, b.closed()).await;
+                }
                 Some(Rol::Ogrenci(p)) => {
                     let cihaz = m.ic().depo.parmak_izinden(&p).cloned();
                     drop(izin);
@@ -67,6 +71,24 @@ async fn kayit(m: &Merkez, b: &Connection) -> Result<()> {
     let i: KayitIstegi = tel::oku(&mut oku, 32 * 1024).await?.context("boş istek")?;
     let y = m.kayit_istegi(i, b.remote_address().ip()).unwrap_or_else(|e| KayitYaniti::Reddedildi(format!("{e:#}")));
     tel::yaz(&mut yaz, &y).await?;
+    yaz.finish()?;
+    Ok(())
+}
+
+/// Kayıt dosyası olmayan bilgisayarla tanışma; bkz. `proto::EslemeBasla`.
+async fn esleme(m: &Merkez, b: &Connection) -> Result<()> {
+    let (mut yaz, mut oku) = b.accept_bi().await?;
+    let i: EslemeBasla = tel::oku(&mut oku, 1024).await?.context("boş istek")?;
+    match m.esleme_basla(&i) {
+        Err(e) => tel::yaz(&mut yaz, &EslemeTeklifi::Reddedildi(format!("{e:#}"))).await?,
+        Ok(dosya) => {
+            let rastgele = ag::kimlik::rastgele::<32>();
+            tel::yaz(&mut yaz, &EslemeTeklifi::Sinif { dosya: dosya.clone(), rastgele }).await?;
+            let a: EslemeAc = tel::oku(&mut oku, 32 * 1024).await?.context("yarım istek")?;
+            let y = m.esleme_ac(&i.taahhut, &dosya, &rastgele, a, b.remote_address().ip()).unwrap_or_else(|e| KayitYaniti::Reddedildi(format!("{e:#}")));
+            tel::yaz(&mut yaz, &y).await?;
+        }
+    }
     yaz.finish()?;
     Ok(())
 }
