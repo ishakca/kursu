@@ -124,7 +124,13 @@ Kombinasyonu unuttuysanız konsoldan yenisini ayarlayın; bağlı olmayan bilgis
 
 Günlükler: `C:\ProgramData\SinifYonetim\servis.log` ve `ajan.log`. Ekran görüntüsü ve pencere başlığı günlüğe yazılmaz.
 
-**Güncelleme:** Yeni paketi eskisinin üzerine kurun; kayıt korunur. Bilgisayarı başka sınıfa geçirmek için kayıt dosyasını kurulumda elle seçin veya `/KAYIT=` ile verin; yandaki dosya güncellemede kendiliğinden alınmaz.
+**Güncelleme** kendiliğinden yapılır (0.4.0 ve sonrası):
+
+- **Öğrenci bilgisayarları** açıldıktan birkaç dakika sonra ve 4 saatte bir GitHub'daki son sürüme bakar, yenisini sormadan kurar. Bilgisayar listede birkaç saniye "Kapalı" görünür. Kilit, kısıtlama, denetim, büyütülmüş ekran veya yayın sürerken bekler. İnternet kısıtlıyken indiremez, sonra yeniden dener.
+- **Öğretmen programı** açılışta bakar; yeni sürüm varsa üst çubukta **Güncelle** düğmesi çıkar. Basınca Windows yönetici izni ister, program kapanıp yeniden açılır. Dersten önce ya da sonra yapın: o sırada kilitler ve kısıtlamalar kalkar.
+- İnternete yalnızca vekil sunucuyla (proxy) çıkılan okullarda kendiliğinden güncelleme çalışmaz.
+
+Elle güncellemek için yeni paketi eskisinin üzerine kurun; kayıt korunur. Bilgisayarı başka sınıfa geçirmek için kayıt dosyasını kurulumda elle seçin veya `/KAYIT=` ile verin; yandaki dosya güncellemede kendiliğinden alınmaz.
 **Kaldırma:** Windows Ayarları → Uygulamalar. Öğretmen konsolu kaldırılınca sınıf bilgileri silinmez.
 
 ## 4. Bilinen sınırlar
@@ -143,6 +149,7 @@ Günlükler: `C:\ProgramData\SinifYonetim\servis.log` ve `ajan.log`. Ekran gör�
 
 - **Kod imzası:** İmzasız paket SmartScreen ve antivirüs uyarısı verir. Bir OV kod imzalama sertifikası alın.
 - **Güvenlik incelemesi:** Program her bilgisayarda `SYSTEM` yetkisiyle çalışır. Satıştan önce bağımsız bir uzmana inceletin.
+- **Güncellemelerin güvenliği:** Öğrenci bilgisayarları depodaki son sürümü `SYSTEM` yetkisiyle kurar ve paketler imzalı değildir. Depoyu yöneten GitHub hesabı ele geçirilirse bütün bilgisayarlar ele geçirilir; hesapta iki adımlı doğrulama açık olsun.
 - **H.264 patenti:** Görüntü kodlayıcı (OpenH264) kaynaktan derlenir; Cisco'nun lisans güvencesi yalnızca kendi dağıttığı dosyayı kapsar. Ticari dağıtımdan önce hukuki görüş alın.
 - **KVKK:** `KVKK-AYDINLATMA.md` taslağını okulunuza göre doldurun ve bir uzmana onaylatın.
 

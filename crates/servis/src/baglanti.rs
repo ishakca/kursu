@@ -3,7 +3,7 @@
 use crate::kablosuz::Nobet;
 use crate::kayit::{self, Sonuc};
 use crate::kisit::Kisitlama;
-use crate::{Ayar, dosya, odev};
+use crate::{Ayar, dosya, guncelleme, odev};
 use ag::kare::{self, Gonderim, KareGonderici, YOLDA_DENETIM};
 use ag::kimlik::{KayitDosyasi, Kimlik, rastgele};
 use ag::tasima::{KOD_KAPANDI, KOD_KAYITSIZ, KOD_YENILENDI, baglan, istemci_ayari, istemci_ucu, oncelik};
@@ -78,6 +78,7 @@ async fn tur(ayar: &Ayar, uc: &quinn::Endpoint, nobet: &Nobet, kisit: &Kisitlama
     if let Some(ConnectionError::ApplicationClosed(c)) = &neden {
         if bitti {
             // Öğretmen konsolu bilerek kapattı ya da bu bilgisayarı sildi: kilidi açacak kimse kalmaz.
+            guncelleme::istendi(&Istenen::default());
             ajana.send(AjanaMesaj::Ogretmen(OgretmenMesaji::Istenen(Istenen::default()))).await?;
         }
         if c.error_code == KOD_KAYITSIZ {
@@ -209,6 +210,7 @@ async fn oturum_yurut(ayar: &Ayar, b: &Connection, kisit: &Kisitlama, ajana: &mp
                         });
                     }
                     OgretmenMesaji::Istenen(mut i) => {
+                        guncelleme::istendi(&i);
                         match std::mem::take(&mut i.kisit).dogrula() {
                             Ok(k) => kisit.iste(k),
                             Err(e) => gunluk!("kısıtlama geçersiz: {e}"),

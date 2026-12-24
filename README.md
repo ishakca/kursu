@@ -26,12 +26,13 @@ Bilgisayar laboratuvarları için açık kaynak sınıf yönetim programı. Öğ
 ## Özellikler
 
 - Bütün ekranları canlı küçük resimlerle görme, tek ekranı büyütme, fare ve klavyeyle uzaktan kullanma
-- Ekranları kendi yazınızla kilitleme; kilit, kablo çekilse de bilgisayar yeniden başlasa da kalır
+- Ekranları tek tıkla kilitleme; kilit, kablo çekilse de bilgisayar yeniden başlasa da kalır
 - Öğretmen ekranını tam ekranda veya pencerede gösterme
 - İnternet, site, program ve USB bellek kısıtlama
 - Dosya dağıtma ve ödev toplama
 - Mesaj, site ve program açma, açık pencereleri kapatma
 - Bilgisayarları açma, kapatma, yeniden başlatma
+- Kendiliğinden güncelleme (yalnızca bunun için internet gerekir)
 - Karşılıklı doğrulanan, şifreli bağlantı (QUIC, TLS 1.3); onaylanmayan bilgisayar bağlanamaz
 
 Ayrıntılar ve bilinen sınırlar: [KILAVUZ.md](KILAVUZ.md)

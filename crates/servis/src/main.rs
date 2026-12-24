@@ -24,7 +24,7 @@ fn komut() -> Result<()> {
         ["kur"] => isletim::kur(None),
         ["kur", dosya] => isletim::kur(Some(dosya.as_ref())),
         ["denetle", dosya] => kayit::kayit_denetle(dosya.as_ref()).map(drop),
-        ["durdur"] => isletim::durdur_ve_sil(),
+        ["durdur"] => isletim::durdur(),
         ["durum-yaz", dosya] => {
             // NSIS yalnızca UTF-16 dosyayı Türkçe karakterleri bozmadan okur.
             utf16_yaz(dosya.as_ref(), &durum(&Ayar::kurulu()?)?)
@@ -196,9 +196,10 @@ mod isletim {
         Ok(())
     }
 
-    pub fn durdur_ve_sil() -> Result<()> {
+    /// Servis kayıtlı kalır: kurulum yarıda kesilirse bilgisayar açılınca yine başlar.
+    pub fn durdur() -> Result<()> {
         let y = ServiceManager::local_computer(None::<&str>, ServiceManagerAccess::CONNECT)?;
-        let Ok(s) = y.open_service(AD, ServiceAccess::QUERY_STATUS | ServiceAccess::STOP | ServiceAccess::DELETE) else { return Ok(()) };
+        let Ok(s) = y.open_service(AD, ServiceAccess::QUERY_STATUS | ServiceAccess::STOP) else { return Ok(()) };
         if s.query_status()?.current_state != ServiceState::Stopped {
             let _ = s.stop();
             let bas = Instant::now();
@@ -209,6 +210,13 @@ mod isletim {
                 std::thread::sleep(Duration::from_millis(200));
             }
         }
+        Ok(())
+    }
+
+    fn durdur_ve_sil() -> Result<()> {
+        durdur()?;
+        let y = ServiceManager::local_computer(None::<&str>, ServiceManagerAccess::CONNECT)?;
+        let Ok(s) = y.open_service(AD, ServiceAccess::DELETE) else { return Ok(()) };
         s.delete()?;
         drop(s);
         // Silme, son tutamaç kapanınca tamamlanır.

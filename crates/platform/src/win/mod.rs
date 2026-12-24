@@ -1,5 +1,6 @@
 pub mod ekran;
 pub mod girdi;
+pub mod guncelleme;
 pub mod ipc;
 pub mod kablosuz;
 pub mod kisit;

@@ -31,10 +31,10 @@ Page custom KayitSayfasi KayitDenetle
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Turkish"
 
-VIProductVersion "0.3.0.0"
+VIProductVersion "0.4.0.0"
 VIAddVersionKey /LANG=1055 "ProductName" "Kürsü Öğrenci"
 VIAddVersionKey /LANG=1055 "FileDescription" "Kürsü Öğrenci kurulumu"
-VIAddVersionKey /LANG=1055 "FileVersion" "0.3.0"
+VIAddVersionKey /LANG=1055 "FileVersion" "0.4.0"
 VIAddVersionKey /LANG=1055 "LegalCopyright" ""
 
 Function .onInit
@@ -171,12 +171,29 @@ Section
     Call Hata
   ${EndIf}
   SetOutPath "$INSTDIR"
-  SetOverwrite on
+  ; Servis durduktan sonra süreçlerin kapanması biraz sürebilir.
+  SetOverwrite try
+  StrCpy $4 0
+  kopyala:
+  ClearErrors
   File "..\target\release\servis.exe"
   File "..\target\release\ajan.exe"
+  ${If} ${Errors}
+    IntOp $4 $4 + 1
+    ${If} $4 < 20
+      Sleep 500
+      Goto kopyala
+    ${EndIf}
+    ; Güncelleme olmadıysa bilgisayar servissiz kalmasın.
+    nsExec::ExecToStack '"$INSTDIR\servis.exe" kur'
+    Pop $0
+    Pop $1
+    Push "Program dosyaları değiştirilemedi. Bilgisayarı yeniden başlatıp tekrar deneyin."
+    Call Hata
+  ${EndIf}
   WriteUninstaller "$INSTDIR\kaldir.exe"
   WriteRegStr HKLM "${UNINST}" "DisplayName" "Kürsü Öğrenci"
-  WriteRegStr HKLM "${UNINST}" "DisplayVersion" "0.3.0"
+  WriteRegStr HKLM "${UNINST}" "DisplayVersion" "0.4.0"
   WriteRegStr HKLM "${UNINST}" "DisplayIcon" "$INSTDIR\kaldir.exe"
   WriteRegStr HKLM "${UNINST}" "UninstallString" '"$INSTDIR\kaldir.exe"'
   WriteRegStr HKLM "${UNINST}" "QuietUninstallString" '"$INSTDIR\kaldir.exe" /S'

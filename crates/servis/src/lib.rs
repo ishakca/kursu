@@ -3,6 +3,7 @@
 pub mod ajan;
 pub mod baglanti;
 pub mod dosya;
+pub mod guncelleme;
 pub mod kablosuz;
 pub mod kayit;
 pub mod kisit;
@@ -47,6 +48,10 @@ pub async fn calistir(ayar: Ayar, mut kapat: watch::Receiver<bool>) -> Result<()
     let (ajandan, ajandan_rx) = mpsc::channel(16);
     let ajan = tokio::spawn(ajan::yonet(ayar.ajan.clone(), ayar.klasor.clone(), ajana, ajandan, kapat.clone()));
     let kisit = kisit::Kisitlama::baslat(ajana_tx.clone());
+    // Geliştirirken geliştiricinin bilgisayarına kurulmasın.
+    if platform::oturum::sistem_mi() {
+        tokio::spawn(guncelleme::surdur(ayar.klasor.clone()));
+    }
     let sonuc = tokio::select! {
         r = baglanti::surdur(&ayar, &kisit, ajana_tx, ajandan_rx) => r,
         _ = kapat.wait_for(|k| *k) => Ok(()),

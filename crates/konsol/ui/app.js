@@ -500,6 +500,24 @@ $("geri-yukle").onclick = () => yedekIsi("geri_yukle", "Yedek yüklendi.");
 $("yedek-kapat").onclick = () => $("yedek").close();
 $("yedek").addEventListener("close", () => { $("yedek-parola").value = ""; $("yedek-hata").textContent = ""; });
 
+// --- Güncelleme ---
+async function guncellemeBak() {
+  // İnternet yoksa sessiz kalır; program internetsiz de kullanılır.
+  const surum = await invoke("yeni_surum").catch((e) => console.warn("güncelleme", e)), d = $("guncelle");
+  if (!surum) return;
+  d.textContent = `Güncelle (${surum})`;
+  d.hidden = false;
+  d.onclick = async () => {
+    if (!(await sor({ baslik: `Kürsü ${surum} kurulsun mu?`, aciklama: "Program kapanıp yeniden açılır; o sırada kilitler, kısıtlamalar ve yayın kalkar. Windows izin isterse Evet'e basın.", tamam: "Güncelle" }))) return;
+    d.disabled = true;
+    d.textContent = "Güncelleniyor…";
+    // Başarılıysa program yeniden açılır, buraya dönülmez.
+    await dene(() => invoke("guncelle"));
+    d.disabled = false;
+    d.textContent = `Güncelle (${surum})`;
+  };
+}
+
 // --- Başlangıç ---
 const olay = new Channel(), kare = new Channel();
 olay.onmessage = (o) => {
@@ -523,4 +541,5 @@ if (sorun) {
   durum = (await dene(() => invoke("gorunum"))) ?? durum;
   ciz();
   izlemeyiAyarla();
+  guncellemeBak();
 }

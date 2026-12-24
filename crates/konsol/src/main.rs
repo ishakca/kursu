@@ -256,6 +256,28 @@ async fn geri_yukle(app: AppHandle, parola: String) -> Sonuc<bool> {
     app.restart()
 }
 
+#[tauri::command]
+async fn yeni_surum() -> Sonuc<Option<String>> {
+    platform::guncelleme::yeni_surum().await.map_err(metin)
+}
+
+/// Yeni sürümü indirip kurar ve programı yeniden açar. Olmazsa program açık kalır.
+#[tauri::command]
+async fn guncelle(app: AppHandle) -> Sonuc {
+    use platform::guncelleme;
+    let Some(s) = guncelleme::yeni_surum().await.map_err(metin)? else { return Ok(()) };
+    let exe = klasor(&app).map_err(metin)?.join("Kursu-Ogretmen.exe");
+    guncelleme::indir(&s, &exe).await.map_err(metin)?;
+    let e = exe.clone();
+    let r = tauri::async_runtime::spawn_blocking(move || guncelleme::yonetici_kur(&e)).await.map_err(metin)?;
+    let _ = std::fs::remove_file(&exe);
+    r.map_err(metin)?;
+    if let Some(m) = app.try_state::<Arc<Merkez>>() {
+        m.kapat().await;
+    }
+    app.restart()
+}
+
 fn klasor(app: &AppHandle) -> anyhow::Result<PathBuf> {
     if let Some(k) = std::env::var_os("SINIF_KLASOR") {
         return Ok(k.into());
@@ -322,7 +344,7 @@ fn main() {
         })
         .invoke_handler(tauri::generate_handler![
             acilis_sorunu, gorunum, adresler, dinle, kilitle, kisitla, kombinasyon_ayarla, izle, anahtar_kare, girdi, komut, pencereler, yayin_baslat, yayin_durdur, uyandir, dosya_gonder, odev_topla, odev_klasoru_ac,
-            kayit_penceresi, kayit_dosyasi, kaydi_onayla, kaydi_reddet, sinif_adlandir, cihaz_adlandir, cihaz_sil, yedekle, geri_yukle
+            kayit_penceresi, kayit_dosyasi, kaydi_onayla, kaydi_reddet, sinif_adlandir, cihaz_adlandir, cihaz_sil, yedekle, geri_yukle, yeni_surum, guncelle
         ])
         .build(tauri::generate_context!())
         .expect("arayüz başlatılamadı")

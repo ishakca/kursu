@@ -21,10 +21,10 @@ ShowInstDetails nevershow
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Turkish"
 
-VIProductVersion "0.3.0.0"
+VIProductVersion "0.4.0.0"
 VIAddVersionKey /LANG=1055 "ProductName" "Kürsü"
 VIAddVersionKey /LANG=1055 "FileDescription" "Kürsü öğretmen konsolu kurulumu"
-VIAddVersionKey /LANG=1055 "FileVersion" "0.3.0"
+VIAddVersionKey /LANG=1055 "FileVersion" "0.4.0"
 VIAddVersionKey /LANG=1055 "LegalCopyright" ""
 
 Function .onInit
@@ -44,10 +44,23 @@ Section
   SetOverwrite try
   File "/oname=sinif-konsol.exe" "..\target\release\konsol.exe"
   ${If} ${Errors}
+  ${AndIf} ${Silent}
+    ; Program kendini güncelliyor: çalışan dosya silinemez ama adı değişir. Program sonra yeniden açılır.
+    Delete "$INSTDIR\sinif-konsol.eski.exe"
+    ClearErrors
+    Rename "$INSTDIR\sinif-konsol.exe" "$INSTDIR\sinif-konsol.eski.exe"
+    File "/oname=sinif-konsol.exe" "..\target\release\konsol.exe"
+    ${If} ${Errors}
+      Rename "$INSTDIR\sinif-konsol.eski.exe" "$INSTDIR\sinif-konsol.exe"
+      SetErrors
+    ${EndIf}
+  ${EndIf}
+  ${If} ${Errors}
     MessageBox MB_RETRYCANCEL|MB_ICONEXCLAMATION "Kürsü açık. Kapatıp yeniden deneyin." /SD IDCANCEL IDRETRY dene
     SetErrorLevel 2
     Abort
   ${EndIf}
+  Delete /REBOOTOK "$INSTDIR\sinif-konsol.eski.exe"
   WriteUninstaller "$INSTDIR\kaldir.exe"
   ; Programın eski adı.
   Delete "$SMPROGRAMS\Sınıf Yönetim.lnk"
@@ -63,7 +76,7 @@ Section
     MessageBox MB_ICONEXCLAMATION "Güvenlik duvarı kuralı eklenemedi. Öğrenciler bağlanamazsa UDP 47110 ve 47111 bağlantı noktalarına izin verin." /SD IDOK
   ${EndIf}
   WriteRegStr HKLM "${UNINST}" "DisplayName" "Kürsü"
-  WriteRegStr HKLM "${UNINST}" "DisplayVersion" "0.3.0"
+  WriteRegStr HKLM "${UNINST}" "DisplayVersion" "0.4.0"
   WriteRegStr HKLM "${UNINST}" "DisplayIcon" "$INSTDIR\sinif-konsol.exe"
   WriteRegStr HKLM "${UNINST}" "UninstallString" '"$INSTDIR\kaldir.exe"'
   WriteRegStr HKLM "${UNINST}" "QuietUninstallString" '"$INSTDIR\kaldir.exe" /S'
@@ -95,6 +108,7 @@ Section Uninstall
   Pop $0
   Delete "$SMPROGRAMS\Kürsü.lnk"
   Delete "$DESKTOP\Kürsü.lnk"
+  Delete "$INSTDIR\sinif-konsol.eski.exe"
   Delete "$INSTDIR\kaldir.exe"
   RMDir "$INSTDIR"
   DeleteRegKey HKLM "${UNINST}"

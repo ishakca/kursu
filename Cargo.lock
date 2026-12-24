@@ -10,7 +10,7 @@ checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
 name = "ag"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "proto",
@@ -35,7 +35,7 @@ dependencies = [
 
 [[package]]
 name = "ajan"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "medya",
@@ -1758,7 +1758,7 @@ dependencies = [
 
 [[package]]
 name = "konsol"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "merkez",
@@ -1884,7 +1884,7 @@ dependencies = [
 
 [[package]]
 name = "medya"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "fast_image_resize",
@@ -1911,7 +1911,7 @@ dependencies = [
 
 [[package]]
 name = "merkez"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "ag",
  "anyhow",
@@ -2508,7 +2508,7 @@ checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
 
 [[package]]
 name = "platform"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "anyhow",
  "proto",
@@ -2598,7 +2598,7 @@ dependencies = [
 
 [[package]]
 name = "proto"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "postcard",
  "serde",
@@ -3126,7 +3126,7 @@ dependencies = [
 
 [[package]]
 name = "servis"
-version = "0.3.0"
+version = "0.4.0"
 dependencies = [
  "ag",
  "anyhow",

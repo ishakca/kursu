@@ -69,6 +69,11 @@ impl Son {
     }
 }
 
+/// Diskteki duruma göre bu bilgisayar kilitli mi?
+pub fn kilitli(klasor: &Path) -> bool {
+    Son::oku(klasor).kilit.kilit.is_some()
+}
+
 /// `klasor`: ajan günlüğünün ve kalıcı kilidin yeri.
 pub async fn yonet(exe: PathBuf, klasor: PathBuf, mut ajana: mpsc::Receiver<AjanaMesaj>, ajandan: mpsc::Sender<AjandanMesaj>, mut kapat: watch::Receiver<bool>) {
     let mut son = Son::oku(&klasor);
