@@ -133,9 +133,8 @@ $("denetim").addEventListener("change", () => { denetimAyarla(); degisti(); $("d
 tuval.addEventListener("pointermove", (e) => denetimde() && yolla(konum(e)));
 const FARE = ["Sol", "Orta", "Sag"];
 tuval.addEventListener("pointerdown", (e) => {
-  if (!denetimde() || !FARE[e.button]) return;
-  e.preventDefault();
-  tuval.setPointerCapture(e.pointerId);
+  // Burada `preventDefault` çağrılmaz: tarayıcı o zaman mousedown ve mouseup üretmez, tıklama gitmez.
+  if (denetimde() && FARE[e.button]) tuval.setPointerCapture(e.pointerId);
 });
 // pointerdown yalnızca ilk düğmede gelir; düğmeler mouse olaylarından izlenir.
 tuval.addEventListener("mousedown", (e) => {

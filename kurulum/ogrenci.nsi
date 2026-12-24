@@ -31,10 +31,10 @@ Page custom KayitSayfasi KayitDenetle
 !insertmacro MUI_UNPAGE_INSTFILES
 !insertmacro MUI_LANGUAGE "Turkish"
 
-VIProductVersion "0.2.0.0"
+VIProductVersion "0.3.0.0"
 VIAddVersionKey /LANG=1055 "ProductName" "Kürsü Öğrenci"
 VIAddVersionKey /LANG=1055 "FileDescription" "Kürsü Öğrenci kurulumu"
-VIAddVersionKey /LANG=1055 "FileVersion" "0.2.0"
+VIAddVersionKey /LANG=1055 "FileVersion" "0.3.0"
 VIAddVersionKey /LANG=1055 "LegalCopyright" ""
 
 Function .onInit
@@ -176,7 +176,7 @@ Section
   File "..\target\release\ajan.exe"
   WriteUninstaller "$INSTDIR\kaldir.exe"
   WriteRegStr HKLM "${UNINST}" "DisplayName" "Kürsü Öğrenci"
-  WriteRegStr HKLM "${UNINST}" "DisplayVersion" "0.2.0"
+  WriteRegStr HKLM "${UNINST}" "DisplayVersion" "0.3.0"
   WriteRegStr HKLM "${UNINST}" "DisplayIcon" "$INSTDIR\kaldir.exe"
   WriteRegStr HKLM "${UNINST}" "UninstallString" '"$INSTDIR\kaldir.exe"'
   WriteRegStr HKLM "${UNINST}" "QuietUninstallString" '"$INSTDIR\kaldir.exe" /S'

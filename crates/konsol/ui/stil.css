@@ -79,6 +79,14 @@ main { flex: 1; overflow: auto; padding: 16px; }
 .kart .ad, .kart .ayrinti { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .kart .ayrinti { color: var(--soluk); font-size: 12px; }
 .kart.kopuk .ad { color: var(--soluk); font-weight: 400; }
+/* Hep izle kapalı: kartta yalnızca isim, kilit ve kısıt işareti kalır. */
+.isimler .kart { flex-direction: row-reverse; }
+.isimler .kart .ekran { flex: 1; min-width: 0; min-height: 44px; aspect-ratio: auto; flex-direction: column; align-items: flex-start; gap: 4px; padding: 8px 10px 8px 0; background: none; color: var(--yazi); }
+.isimler .kart .ekran img, .isimler .kart .bilgi { display: none; }
+.isimler .kart .not { max-width: 100%; padding: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.isimler .kart.kopuk .not { color: var(--soluk); font-weight: 400; }
+.isimler .kart :is(.kisit, .kilit) { position: static; max-width: 100%; }
+.isimler .kart .alt { align-items: center; }
 .bos { max-width: 440px; margin: 12vh auto 0; display: grid; gap: 12px; justify-items: start; }
 
 .odak { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; background: #0c0f14; }

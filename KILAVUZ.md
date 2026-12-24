@@ -37,7 +37,7 @@
 
 | Düğme | Ne yapar |
 |---|---|
-| Kilitle / Kilidi aç | Yazdığınız metni gösterip ekranı ve klavyeyi kapatır. Öğrencinin açık işi durur, kaybolmaz |
+| Kilitle / Kilidi aç | Kilitle'ye basınca ekran ve klavye sormadan hemen kapanır, ekranda "Lütfen öğretmeninizi dinleyin." yazar. Öğrencinin açık işi durur, kaybolmaz |
 | Kısıtla | İnterneti, siteleri, programları ve USB bellekleri kısıtlar (bkz. aşağıda "Kısıtlamalar") |
 | Ekranımı göster | Ekranınızı öğrencilerde tam ekran gösterir. Windows Büyüteç tam ekran açıksa büyütülmüş hali görünür |
 | Pencerede göster | Ekranınız pencerede açılır; öğrenci bir yandan çalışabilir |
@@ -46,7 +46,9 @@
 | Ödev topla | Öğrencilerin masaüstündeki **Ödev Teslim** klasörünü sizin bilgisayarınıza kopyalar (bkz. aşağıda "Ödev toplama") |
 | Güç | Kapatma, yeniden başlatma, oturum kapatma ve açma |
 
-Bir bilgisayarın resmine tıklayınca ekranı büyür. **Denetle** işaretlenirse farenizi ve klavyenizi o bilgisayarda kullanırsınız; öğrencinin faresi ve klavyesi bu sırada çalışmaz. İşareti kaldırınca, sınıfa dönünce veya bağlantı kopunca (en geç yaklaşık 10 saniyede) geri açılır.
+Program açıldığında ekranlar izlenmez, yalnızca bilgisayarların isimleri görünür. Üst çubuktaki **Hep izle** işaretlenince bütün ekranlar canlı küçük resim olarak gelir.
+
+Bir bilgisayarın ismine veya resmine tıklayınca ekranı büyür. **Denetle** işaretlenirse farenizi ve klavyenizi o bilgisayarda kullanırsınız; öğrencinin faresi ve klavyesi bu sırada çalışmaz. İşareti kaldırınca, sınıfa dönünce veya bağlantı kopunca (en geç yaklaşık 10 saniyede) geri açılır.
 
 **Öğrenci bilgisayarında arayüz yoktur:** pencere, simge veya "izleniyor" yazısı çıkmaz. Öğrenci yalnızca sizin yaptığınız bir şeyi görür: kilit yazısı, ekran yayını, gönderdiğiniz mesaj, açtığınız site veya program. Masaüstünde de yalnızca **Ödev Teslim** ve (dosya gönderdiyseniz) **Sınıf Dosyaları** klasörleri durur.
 
@@ -63,6 +65,8 @@ Bir bilgisayarın resmine tıklayınca ekranı büyür. **Denetle** işaretlenir
 - İzinli bir site girişte başka bir adrese geçiyorsa (örneğin e-Devlet girişi için `turkiye.gov.tr`) onu da ekleyin.
 - **Yasak programlar:** program dosyasının adını veya adının başını yazın (`roblox`, `steam`). Açılınca yarım saniye içinde kapanır, kaydedilmemiş çalışma kaybolur. Adları **Açık pencereler** listesinde, pencere başlığının altında görürsünüz.
 - **USB bellekleri engelle:** takılı ve yeni takılan bellekler ile USB diskler açılmaz. O sırada bellekte açık dosya varsa son değişiklikler kaybolabilir. Kabloyla bağlanan telefonları kapsamaz.
+
+Üst çubuktaki **Tüm kısıtlamaları kaldır** düğmesi, seçime bakmadan bütün sınıfın kısıtlamalarını tek tıkla kaldırır; kilitleri açmaz. Yalnızca bazı bilgisayarlardan kaldırmak için onları seçip **Kısıtla** → **Kısıtlamaları kaldır** deyin.
 
 Kısıtlamalar siz kaldırınca veya **öğretmen programını kapatınca** kalkar. Bağlantı koparsa 2 saat daha sürer. Bilgisayar yeniden başlarsa öğretmene bağlanınca geri gelir.
 

@@ -85,7 +85,8 @@ function kisitYazisi({ internet, uygulamalar, usb }) {
 }
 
 function ciz() {
-  const { cihazlar } = durum;
+  const { cihazlar } = durum, izleniyor = $("izgara-acik").checked;
+  $("izgara").classList.toggle("isimler", !izleniyor);
   for (const k of [...kartlar.keys()]) {
     if (!cihazlar.some((c) => c.kimlik === k)) { kartlar.get(k).kart.remove(); kartlar.delete(k); secili.delete(k); }
   }
@@ -103,7 +104,7 @@ function ciz() {
     y.ad.textContent = c.ad;
     y.ayrinti.textContent = c.bagli ? [c.kullanici ?? "Oturum açık değil", c.pencere].filter(Boolean).join(" · ") : "Bağlı değil";
     y.ayrinti.title = c.bagli ? `${c.isletim} · CPU %${c.cpu} · Bellek %${c.ram}` : "";
-    y.not.textContent = !c.bagli ? "Kapalı" : c.ekran_sorunu ?? ($("izgara-acik").checked ? "Görüntü bekleniyor…" : "İzleme kapalı");
+    y.not.textContent = !izleniyor ? c.ad : !c.bagli ? "Kapalı" : c.ekran_sorunu ?? "Görüntü bekleniyor…";
     y.kilit.textContent = kilitYazisi(c);
     y.kilit.hidden = !y.kilit.textContent;
     y.kisit.textContent = c.kisit_hatasi ? "Kısıtlama sorunu" : !c.kisit ? "" : `⊘ ${kisitYazisi(c.kisit)}`;
@@ -126,6 +127,7 @@ function ciz() {
   $("secimi-temizle").hidden = !secili.size;
   $("bos").hidden = cihazlar.length > 0;
   for (const b of document.querySelectorAll(".cubuk button")) b.disabled = !cihazlar.length || (b.id === "odev" && !!odevKutusu);
+  $("kisit-hepsini-kaldir").disabled = !cihazlar.some((c) => c.kisit);
   $("yayin-serit").hidden = !durum.yayin;
   $("kayit-rozet").hidden = !durum.bekleyenler.length;
   $("kayit-rozet").textContent = durum.bekleyenler.length;
@@ -234,17 +236,12 @@ $("soru-vazgec").onclick = () => $("soru").close();
 $("soru-metin").onkeydown = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("soru-tamam").click(); } };
 
 // --- Sınıf işlemleri ---
-let kilitMetni = "Lütfen öğretmeninizi dinleyin.";
+const kilitMetni = "Lütfen öğretmeninizi dinleyin.";
 async function kilitle(cihazlar, kilit) {
   if (kilit && !durum.kombinasyon && !(await tuslariAyarla())) return;
   await dene(() => invoke("kilitle", { cihazlar, metin: kilit ? kilitMetni : null }));
 }
-$("kilitle").onclick = async () => {
-  const c = hedef(), m = await sor({ baslik: `${secili.size ? kac(c.length) : "Tüm sınıf"} kilitlensin mi?`, etiket: "Ekranda görünecek yazı", deger: kilitMetni, tamam: "Kilitle" });
-  if (m === null) return;
-  kilitMetni = m || kilitMetni;
-  kilitle(c, true);
-};
+$("kilitle").onclick = () => kilitle(hedef(), true);
 $("kilit-ac").onclick = () => kilitle(hedef(), false);
 const yayin = (tamEkran) => dene(() => invoke("yayin_baslat", { cihazlar: hedef(), tamEkran }));
 $("yayin-tam").onclick = () => yayin(true);
@@ -385,8 +382,10 @@ $("kisit-form").onsubmit = async (e) => {
   localStorage.setItem("kisit-program", $("kisit-programlar").value);
   $("kisit").close();
 };
+const kisitKaldir = (cihazlar) => dene(() => invoke("kisitla", { cihazlar, kisit: { internet: "Acik", uygulamalar: [], usb: false } }));
+$("kisit-hepsini-kaldir").onclick = () => kisitKaldir(durum.cihazlar.map((c) => c.kimlik));
 $("kisit-kaldir").onclick = () => {
-  dene(() => invoke("kisitla", { cihazlar: kisitHedefi, kisit: { internet: "Acik", uygulamalar: [], usb: false } }));
+  kisitKaldir(kisitHedefi);
   $("kisit").close();
 };
 $("kisit-kapat").onclick = () => $("kisit").close();
